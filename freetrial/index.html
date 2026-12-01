@@ -532,7 +532,12 @@ nav .links a em,.mchal em{font-style:normal;font-size:10px;font-weight:800;lette
 .one .trial{display:inline-block;padding:8px 14px;border-radius:10px;background:var(--green);color:#fff;font-size:13px;font-weight:800}
 .one h3{color:#fff;font-size:clamp(32px,4.4vw,48px);margin:18px 0 12px}
 .one p{color:rgba(255,255,255,.75);line-height:1.6;font-size:16px}
-.one .go{margin-top:28px;width:100%}
+.one .opts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:26px}
+.seg{display:inline-flex;padding:4px;border-radius:999px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.seg button{border:0;background:none;font-family:inherit;font-size:14px;font-weight:700;color:rgba(255,255,255,.7);padding:10px 18px;border-radius:999px;cursor:pointer;transition:background .25s,color .25s}
+.seg button:hover{color:#fff}
+.seg button.on{background:#fff;color:var(--navy)}
+.one .go{margin-top:18px;width:100%}
 .bfpr .incl{max-width:620px}
 .bfpr .incl ul{grid-template-columns:1fr}
 @media(max-width:600px){.one{padding:34px 22px 26px;border-radius:26px}}
@@ -696,6 +701,10 @@ src="https://www.facebook.com/tr?id=1131197779555347&ev=PageView&noscript=1"
       <span class="trial"><span class="tlen">7 days</span> free</span>
       <h3>Try the full app free</h3>
       <p>Every program, every feature, no commitment<br>Cancel any time during your trial and you won't pay a thing</p>
+      <div class="opts">
+        <div class="seg" id="segPlan"><button data-v="yearly" class="on">Annual</button><button data-v="quarterly">3 Monthly</button></div>
+        <div class="seg" id="segCur"><button data-v="USD" class="on">🇺🇸 USD</button><button data-v="CAD">🇨🇦 CAD</button></div>
+      </div>
       <a href="#" class="btn btn-w go" id="trialGo"><span>Start Free Trial</span> <span class="arr">→</span></a>
     </div>
     <div class="incl rv">
@@ -818,10 +827,19 @@ if(fine){$$('.btn').forEach(b=>{b.addEventListener('mousemove',e=>{const r=b.get
 // free trial
 // ===== EDIT FREE TRIAL LENGTH + CHECKOUT LINK HERE =====
 const TRIAL='7 days';
-const TRIAL_LINK='#CHECKOUT-FREE-TRIAL';
+const B='https://plans.daileydemolition.com/p/black-friday-daily-demolition-membership-7-day-f';
+const TRIAL_LINKS={
+  USD:{yearly:B+'/yearly',quarterly:B+'/3-month'},
+  CAD:{yearly:B+'-2/yearly',quarterly:B+'-2/3-month'}
+};
 // =======================================================
 $$('.tlen').forEach(el=>el.textContent=TRIAL);
-$('#trialGo').href=TRIAL_LINK;
+const isCA=(()=>{try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';const l=(navigator.languages||[navigator.language||'']).join(',');return /-CA\b/i.test(l)||/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Montreal|Moncton|Whitehorse|Yellowknife|Iqaluit|Glace_Bay|Goose_Bay|Swift_Current|Dawson_Creek|Fort_Nelson|Creston|Rankin_Inlet|Cambridge_Bay|Inuvik|Atikokan|Blanc-Sablon)$/.test(tz)}catch(e){return false}})();
+const st={plan:'yearly',cur:'USD'};try{st.cur=localStorage.getItem('dd_cur')||(isCA?'CAD':'USD')}catch(e){st.cur=isCA?'CAD':'USD'}
+const draw=()=>{$$('#segPlan button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.plan));$$('#segCur button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.cur));$('#trialGo').href=TRIAL_LINKS[st.cur][st.plan]};
+$$('#segPlan button').forEach(b=>b.addEventListener('click',()=>{st.plan=b.dataset.v;draw()}));
+$$('#segCur button').forEach(b=>b.addEventListener('click',()=>{st.cur=b.dataset.v;try{localStorage.setItem('dd_cur',st.cur)}catch(e){}draw()}));
+draw();
 })();
 
 // black friday countdown
